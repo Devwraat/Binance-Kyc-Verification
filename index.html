@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sexy KYC Validation Form</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    margin: 0; padding: 0;
+    display: flex;
+    height: 100vh;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+  }
+  .container {
+    background: #fff;
+    border-radius: 15px;
+    width: 400px;
+    max-width: 95vw;
+    padding: 30px 40px;
+    box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+  }
+  h2 {
+    text-align: center;
+    color: #764ba2;
+    margin-bottom: 25px;
+    font-weight: 600;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #555;
+    font-weight: 600;
+  }
+  input[type="text"],
+  input[type="tel"],
+  input[type="file"] {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1.8px solid #ddd;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+  }
+  input[type="text"]:focus,
+  input[type="tel"]:focus,
+  input[type="file"]:focus {
+    border-color: #764ba2;
+    outline: none;
+  }
+  input[type="file"] {
+    padding: 8px;
+  }
+  button {
+    width: 100%;
+    padding: 15px 0;
+    border: none;
+    border-radius: 10px;
+    background: #764ba2;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 15px rgba(118,75,162,0.4);
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background: #5c3680;
+  }
+  #getLocationBtn {
+    background: #5a4a9d;
+    margin-bottom: 15px;
+  }
+  #getLocationBtn:hover {
+    background: #3e3572;
+  }
+  .success-message {
+    text-align: center;
+    margin-top: 15px;
+    color: green;
+    font-weight: 600;
+  }
+  .error-message {
+    text-align: center;
+    margin-top: 15px;
+    color: red;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>KYC Validation Form</h2>
+    <form id="kycForm">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" placeholder="John Doe" required />
+
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="phone" placeholder="+91 99999 99999" pattern="\+?\d{10,15}" required />
+
+      <label for="aadhaar">Aadhaar Number</label>
+      <input type="text" id="aadhaar" name="aadhaar" placeholder="1234 5678 9012" pattern="\d{12}" maxlength="12" required />
+
+      <label for="pan">PAN Number</label>
+      <input type="text" id="pan" name="pan" placeholder="ABCDE1234F" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" maxlength="10" required />
+
+      <label>Location (Latitude and Longitude)</label>
+      <button type="button" id="getLocationBtn">Get Current Location</button>
+      <input type="text" id="latitude" name="latitude" placeholder="Latitude" readonly required />
+      <input type="text" id="longitude" name="longitude" placeholder="Longitude" readonly required />
+
+      <label for="aadhaarPhoto">Upload Aadhaar Photo</label>
+      <input type="file" id="aadhaarPhoto" name="aadhaarPhoto" accept="image/*" capture="environment" required />
+
+      <label for="panPhoto">Upload PAN Photo</label>
+      <input type="file" id="panPhoto" name="panPhoto" accept="image/*" capture="environment" required />
+
+      <button type="submit">Submit</button>
+    </form>
+    <p id="message"></p>
+  </div>
+
+<script>
+  // Get current location and fill latitude and longitude fields
+  document.getElementById('getLocationBtn').addEventListener('click', function() {
+    const messageEl = document.getElementById('message');
+    messageEl.textContent = '';
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          document.getElementById('latitude').value = position.coords.latitude.toFixed(6);
+          document.getElementById('longitude').value = position.coords.longitude.toFixed(6);
+          messageEl.textContent = 'Location captured successfully.';
+          messageEl.className = 'success-message';
+        },
+        (error) => {
+          messageEl.textContent = 'Unable to retrieve location. Please allow location access and try again.';
+          messageEl.className = 'error-message';
+        }
+      );
+    } else {
+      messageEl.textContent = 'Geolocation is not supported by your browser.';
+      messageEl.className = 'error-message';
+    }
+  });
+
+  document.getElementById('kycForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const messageEl = document.getElementById('message');
+    messageEl.textContent = '';
+
+    const name = e.target.name.value.trim();
+    const phone = e.target.phone.value.trim();
+    const aadhaar = e.target.aadhaar.value.trim();
+    const pan = e.target.pan.value.trim();
+    const latitude = e.target.latitude.value.trim();
+    const longitude = e.target.longitude.value.trim();
+
+    const aadhaarPhoto = e.target.aadhaarPhoto.files[0];
+    const panPhoto = e.target.panPhoto.files[0];
+
+    if (!aadhaarPhoto || !panPhoto) {
+      messageEl.textContent = 'Please upload photos for Aadhaar and PAN';
+      messageEl.className = 'error-message';
+      return;
+    }
+
+    if (!latitude || !longitude) {
+      messageEl.textContent = 'Please capture your current location by clicking "Get Current Location" button.';
+      messageEl.className = 'error-message';
+      return;
+    }
+
+    // Helper function to convert files to base64
+    const toBase64 = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+
+    try {
+      const aadhaarPhotoBase64 = await toBase64(aadhaarPhoto);
+      const panPhotoBase64 = await toBase64(panPhoto);
+
+      const payload = {
+        name, phone, aadhaar, pan, latitude, longitude,
+        aadhaarPhoto: aadhaarPhotoBase64,
+        panPhoto: panPhotoBase64,
+      };
+
+      const response = await fetch('https://script.google.com/macros/s/AKfycbwzJNcmZrYn2NRKD-CJX8Mn0U0KJLyi8BWLSNp1mygY7667iJChzZCQ_mcbXw8zMyqD5w/exec', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const result = await response.json();
+
+      if (result.result === 'success') {
+        messageEl.textContent = 'KYC submitted successfully!';
+        messageEl.className = 'success-message';
+        e.target.reset();
+        document.getElementById('latitude').value = '';
+        document.getElementById('longitude').value = '';
+      } else {
+        messageEl.textContent = 'Failed to submit. Please try again.';
+        messageEl.className = 'error-message';
+      }
+    } catch(err) {
+      messageEl.textContent = 'Error submitting form. Please try again later.';
+      messageEl.className = 'error-message';
+      console.error('Submission error:', err);
+    }
+  });
+</script>
+
+</body>
+</html>
